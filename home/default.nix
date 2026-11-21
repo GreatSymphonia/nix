@@ -17,6 +17,7 @@
     ./networkmanager.nix
     ./nvim.nix
     ./obsidian.nix
+    ./guitar-pro.nix
   ];
 
   home.packages = with pkgs; [

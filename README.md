@@ -100,6 +100,10 @@ sudo nixos-rebuild switch --flake .#nixos
 
 Pour ajouter ou retirer un plugin, modifier la liste `settings.communityPlugins` dans `home/obsidian.nix`, puis relancer `nixos-rebuild switch`. Les thèmes se gèrent de la même façon via `settings.themes`.
 
+## Guitar Pro 8
+
+Guitar Pro 8 n'existe qu'en versions Windows et macOS : il tourne ici via un prefix Wine dédié (`~/.wineguitarpro`). Les lanceurs `guitar-pro-install` / `guitar-pro`, le raccourci bureau et les associations de fichiers `.gp` sont définis dans `home/guitar-pro.nix`. Procédure d'installation et dépannage : `docs/guitar-pro.md`.
+
 ## Notes
 
 - Si une commande flake échoue à cause de Git, vérifier que les fichiers nécessaires sont suivis (`git add`).
