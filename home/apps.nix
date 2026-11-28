@@ -29,7 +29,6 @@
     nextcloud-client
     pandoc-xelatex
     texlive.combined.scheme-full
-    zotero
     parted
     grub2_efi
     dosfstools
