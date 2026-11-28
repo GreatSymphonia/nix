@@ -18,6 +18,7 @@
     ./nvim.nix
     ./obsidian.nix
     ./guitar-pro.nix
+    ./guitarix.nix
   ];
 
   home.packages = with pkgs; [

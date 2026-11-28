@@ -100,9 +100,9 @@ sudo nixos-rebuild switch --flake .#nixos
 
 Pour ajouter ou retirer un plugin, modifier la liste `settings.communityPlugins` dans `home/obsidian.nix`, puis relancer `nixos-rebuild switch`. Les thèmes se gèrent de la même façon via `settings.themes`.
 
-## Guitar Pro 8
+## Guitar Pro 8 / Guitarix
 
-Guitar Pro 8 n'existe qu'en versions Windows et macOS : il tourne ici via un prefix Wine dédié (`~/.wineguitarpro`). Les lanceurs `guitar-pro-install` / `guitar-pro`, le raccourci bureau et les associations de fichiers `.gp` sont définis dans `home/guitar-pro.nix`. Procédure d'installation et dépannage : `docs/guitar-pro.md`.
+Guitar Pro 8 tourne via Wine dans `~/.wineguitarpro` (`home/guitar-pro.nix`). Latence minimale : ~512 échantillons, imposée par GP8 — voir `docs/guitar-pro.md`. Pour le monitoring avec effets, utiliser **Guitarix** (`home/guitarix.nix`, `docs/guitarix.md`).
 
 ## Notes
 

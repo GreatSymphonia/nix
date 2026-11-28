@@ -1,6 +1,5 @@
-# Guitar Pro 8 sous Wine. Guitar Pro n'est publié que pour Windows et macOS :
-# l'installation manuelle et les notes sont dans docs/guitar-pro.md.
-# Calqué sur le motif de home/ableton.nix (prefix dédié + lanceur + MIME).
+# Guitar Pro 8 sous Wine (prefix dédié). L'installation manuelle est décrite
+# dans docs/guitar-pro.md. Sur le motif de home/ableton.nix.
 
 {
   config,
@@ -12,24 +11,9 @@
 let
   wine = pkgs.wineWow64Packages.staging; # 32+64-bit, wine-staging branch
   winePrefix = "${config.home.homeDirectory}/.wineguitarpro";
-
-  # L'installeur dépose l'exécutable ici ; le lanceur cherche aussi plus bas
-  # si Arobas change de chemin ou de version.
   guitarProExe = "${winePrefix}/drive_c/Program Files/Arobas Music/Guitar Pro 8/GuitarPro.exe";
 
-  # nixpkgs compile wineasio contre wine "stable" ; l'ABI étant propre à Wine,
-  # on le recompile contre le même staging que GP8 (build vérifié en 11.8).
-  wineasio = pkgs.wineasio.override {
-    wineWow64Packages = pkgs.wineWow64Packages // {
-      stable = wine;
-    };
-  };
-  wineasioDllDir = "${wineasio}/lib/wine/x86_64-windows";
-  wineasioSoDir = "${wineasio}/lib/wine/x86_64-unix";
-
-  # GP8 rend ses polices via DirectWrite : les valeurs par défaut de Wine
-  # (Type=1, Gamma=0) donnent un texte crénelé. ClearType + gamma 0x578
-  # corrige le rendu (voir docs/guitar-pro.md, ticket Bottles #3833).
+  # GP8 rend ses polices via DirectWrite : ClearType + gamma 0x578 (ticket Bottles #3833).
   fontSmoothingCommands = ''
     ${wine}/bin/wine reg add 'HKCU\Control Panel\Desktop' /v FontSmoothing /t REG_SZ /d 2 /f > /dev/null
     ${wine}/bin/wine reg add 'HKCU\Control Panel\Desktop' /v FontSmoothingType /t REG_DWORD /d 2 /f > /dev/null
@@ -37,7 +21,6 @@ let
     ${wine}/bin/wine reg add 'HKCU\Control Panel\Desktop' /v FontSmoothingOrientation /t REG_DWORD /d 1 /f > /dev/null
   '';
 
-  # Préparation du prefix et lancement de l'installeur (à faire une fois).
   guitarProInstall = pkgs.writeShellScriptBin "guitar-pro-install" ''
     set -euo pipefail
 
@@ -56,7 +39,6 @@ let
 
     if [ ! -d "$WINEPREFIX/drive_c" ]; then
       echo ">>> Création du prefix Wine dédié : $WINEPREFIX"
-      # mscoree/mshtml= évite les invites Mono/Gecko, inutiles pour GP8 (Qt/C++).
       WINEDLLOVERRIDES="mscoree,mshtml=" ${wine}/bin/wineboot --init
     fi
 
@@ -74,7 +56,6 @@ let
     echo "Terminé. Lance Guitar Pro avec : guitar-pro"
   '';
 
-  # Lancement courant : retrouve l'exécutable installé dans le prefix.
   guitarPro = pkgs.writeShellScriptBin "guitar-pro" ''
     set -euo pipefail
 
@@ -105,7 +86,6 @@ let
     exec ${wine}/bin/wine "$exec_path" "''${args[@]}"
   '';
 
-  # Réappliquer le lissage sur un prefix déjà installé, sans réinstaller.
   guitarProFixFonts = pkgs.writeShellScriptBin "guitar-pro-fix-fonts" ''
     set -euo pipefail
 
@@ -115,57 +95,17 @@ let
     ${fontSmoothingCommands}
     echo "Terminé. Relance Guitar Pro pour voir l'effet."
   '';
-
-  # Enregistrer le pilote ASIO dans le prefix (une fois). wineasio-register
-  # d'amont cherche des chemins Debian : on fait l'équivalent ici, en passant
-  # le .so Unix à regsvr32 comme le fait le script amont.
-  guitarProAsioSetup = pkgs.writeShellScriptBin "guitar-pro-asio-setup" ''
-    set -euo pipefail
-
-    export WINEPREFIX="${winePrefix}"
-    export WINEDEBUG=-all
-    export WINEDLLPATH="${wineasioSoDir}''${WINEDLLPATH:+:$WINEDLLPATH}"
-
-    echo ">>> Enregistrement de WineASIO dans $WINEPREFIX"
-    ${pkgs.coreutils}/bin/install -Dm644 "${wineasioDllDir}/wineasio64.dll" \
-      "$WINEPREFIX/drive_c/windows/system32/wineasio64.dll"
-    ${wine}/bin/wine regsvr32 "${wineasioSoDir}/wineasio64.dll.so"
-
-    echo "Terminé. Lance Guitar Pro avec : guitar-pro-asio"
-  '';
-
-  # Lancement avec le pilote ASIO. wineasio charge libjack.so.0 à l'exécution :
-  # on lui donne l'implémentation PipeWire-JACK (wiki NixOS JACK).
-  guitarProAsio = pkgs.writeShellScriptBin "guitar-pro-asio" ''
-    set -euo pipefail
-
-    export WINEPREFIX="${winePrefix}"
-    export WINEDLLPATH="${wineasioSoDir}''${WINEDLLPATH:+:$WINEDLLPATH}"
-    export LD_LIBRARY_PATH="${pkgs.pipewire.jack}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-
-    export WINEASIO_CLIENT_NAME="GuitarPro"
-    export WINEASIO_NUMBER_INPUTS="2"
-    export WINEASIO_NUMBER_OUTPUTS="2"
-    export WINEASIO_CONNECT_TO_HARDWARE="1"
-    export WINEASIO_FIXED_BUFFERSIZE="0"
-    export WINEASIO_PREFERRED_BUFFERSIZE="''${WINEASIO_PREFERRED_BUFFERSIZE:-256}"
-
-    exec ${guitarPro}/bin/guitar-pro "$@"
-  '';
 in
 {
   home.packages = [
     guitarProInstall
     guitarPro
     guitarProFixFonts
-    guitarProAsioSetup
-    guitarProAsio
-    wineasio
     wine
     pkgs.winetricks
   ];
 
-  # Guitar Pro n'a pas de type MIME standard dans shared-mime-info : on le déclare.
+  # Guitar Pro n'a pas de type MIME standard dans shared-mime-info.
   xdg.dataFile."mime/packages/guitar-pro.xml".text = ''
     <?xml version="1.0" encoding="UTF-8"?>
     <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
@@ -192,35 +132,11 @@ in
     genericName = "Éditeur de tablatures";
     comment = "Lire et éditer des tablatures Guitar Pro (via Wine)";
     exec = "guitar-pro %f";
-    icon = "audio-x-generic"; # placeholder ; voir docs/guitar-pro.md pour une vraie icône
-    type = "Application";
-    terminal = false;
-    categories = [
-      "AudioVideo"
-      "Audio"
-      "Music"
-    ];
-    mimeType = [ "application/x-guitarpro" ];
-    settings = {
-      StartupNotify = "true";
-      StartupWMClass = "guitarpro.exe";
-    };
-  };
-
-  # Variante ASIO : pas de mimeType pour ne pas voler l'association par défaut.
-  xdg.desktopEntries."guitar-pro-asio" = {
-    name = "Guitar Pro 8 (ASIO / faible latence)";
-    genericName = "Éditeur de tablatures";
-    comment = "Guitar Pro 8 avec le pilote ASIO (WineASIO sur PipeWire-JACK)";
-    exec = "guitar-pro-asio %f";
     icon = "audio-x-generic";
     type = "Application";
     terminal = false;
-    categories = [
-      "AudioVideo"
-      "Audio"
-      "Music"
-    ];
+    categories = [ "AudioVideo" "Audio" "Music" ];
+    mimeType = [ "application/x-guitarpro" ];
     settings = {
       StartupNotify = "true";
       StartupWMClass = "guitarpro.exe";
