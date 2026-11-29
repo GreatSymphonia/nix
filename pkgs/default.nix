@@ -29,7 +29,7 @@ in
     '';
   });
 
-  omnictl = final.callPackage ./omnictl.nix { };
+  omnictl = unstable.omnictl;
   sway-scripts = import ./sway-scripts.nix { pkgs = final; };
   dusklight = final.callPackage ./dusklight.nix { };
   pandoc-xelatex = final.callPackage ./pandoc-xelatex.nix { };

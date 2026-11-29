@@ -33,6 +33,16 @@
 
     initExtra = ''
       eval "$(fzf --bash)"
+
+      # Bac à sable agent : pré-authentifie omnictl / kubectl / talosctl
+      # DANS le conteneur. Les URL de login s'affichent ici, dans VOTRE
+      # session : le navigateur et les tokens personnels restent hors du conteneur.
+      agentlogin() {
+        if ! systemctl is-active --quiet container@agentbox.service; then
+          sudo systemctl start container@agentbox.service
+        fi
+        sudo systemd-run --machine=agentbox --uid=agent --pipe --wait --setenv=HOME=/home/agent --setenv=PATH=/run/current-system/sw/bin:/run/wrappers/bin --setenv=OMNICONFIG=/etc/agentbox/omniconfig.yaml --setenv=BROWSER=echo --setenv=AGENT_CLUSTERS=k8s-shared --setenv=KUBECONFIG=/home/agent/.kube/config --setenv=KUBECACHEDIR=/home/agent/.kube/cache /run/current-system/sw/bin/agent-login "$@"
+      }
       export PATH="$HOME/.local/bin:$PATH"
 
       # Keep command overrides in interactive shells only.

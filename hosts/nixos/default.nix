@@ -20,6 +20,7 @@
     ../../modules/nixos/services/android.nix
     ../../modules/nixos/services/flatpak.nix
     ../../modules/nixos/services/virtualisation.nix
+    ../../modules/nixos/services/agentbox.nix
   ];
 
   home-manager.users.louis = {
