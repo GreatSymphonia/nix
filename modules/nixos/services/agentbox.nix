@@ -218,6 +218,8 @@ in
             curl
             wget
             git
+            gh
+            forgejo-cli
             openssh
             gnupg
             vim
