@@ -1,23 +1,32 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   programs.opencode = {
     enable = true;
     package = pkgs.unstable.opencode;
 
-    # Évite les mises à jour hors de Nix.
-    settings.autoupdate = false;
+    settings = {
+      autoupdate = false;
+
+      provider.omniroute = {
+        npm = "@ai-sdk/openai-compatible";
+        name = "OmniRoute";
+        options = {
+          baseURL = "https://omniroute.etsmtl.club/v1";
+          apiKey = "{file:${config.xdg.configHome}/opencode/omniroute.key}";
+        };
+        models = {
+          "auto".name = "Auto-Combo";
+          "qwen3.8:27b-mq4-xts".name = "Qwen 3.8 Hipfire";
+        };
+      };
+    };
+
     tui.theme = "system";
 
-    extraPackages = with pkgs; [
-      git
-      ripgrep
-      fd
-    ];
+    extraPackages = with pkgs; [ git ripgrep fd ];
   };
 
-  home.packages = [
-    pkgs.unstable.opencode-desktop
-  ];
+  home.packages = [ pkgs.unstable.opencode-desktop ];
 
   xdg.mimeApps.defaultApplications."x-scheme-handler/opencode" = "ai.opencode.desktop.desktop";
 }
