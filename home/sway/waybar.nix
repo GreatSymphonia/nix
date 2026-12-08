@@ -30,8 +30,8 @@
         tooltip-format = "{calendar}";
       };
       # Icône batterie "à la KDE" : clic molette = désactive/réactive la
-      # veille (verrouillage + dpms) automatique ; clic gauche = change de
-      # profil d'alimentation (secondaire).
+      # veille (verrouillage + dpms) automatique ; clic gauche = cycle des
+      # profils d'alimentation (power-profiles-daemon).
       "custom/battery" = {
         exec = "${pkgs.sway-scripts}/bin/battery-status";
         return-type = "json";

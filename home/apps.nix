@@ -1,13 +1,10 @@
 { lib, pkgs, ... }: {
   home.packages = with pkgs; [
-    # Terminal
     ghostty
 
-    # Dev GUI
     kdePackages.kate
     dbeaver-bin # client SQL universel
 
-    # Utilitaires
     kdePackages.filelight # visualiseur d'espace disque
     kdePackages.kcalc
     kdePackages.yakuake
@@ -47,7 +44,6 @@
 
     forgejo-cli
 
-    # krew
     kubelogin-oidc
     talosctl
 

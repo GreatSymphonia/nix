@@ -1,3 +1,5 @@
+# OpenCode CLI + desktop, provider OmniRoute. Voir docs/opencode.md.
+
 { config, pkgs, ... }:
 {
   programs.opencode = {

@@ -1,3 +1,6 @@
+# Session Sway vanilla (parité clavier KDE). La session SwayFX est générée
+# dans home/swayfx.nix. Les deux sessions : docs/sway.md.
+
 { pkgs, ... }:
 
 let

@@ -9,7 +9,7 @@
 }:
 
 let
-  wine = pkgs.wineWow64Packages.staging; # 32+64-bit, wine-staging branch
+  wine = pkgs.wineWow64Packages.staging; # wine-staging, 32 + 64 bits
   winePrefix = "${config.home.homeDirectory}/.wineguitarpro";
   guitarProExe = "${winePrefix}/drive_c/Program Files/Arobas Music/Guitar Pro 8/GuitarPro.exe";
 

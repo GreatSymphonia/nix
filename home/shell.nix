@@ -45,7 +45,7 @@
       }
       export PATH="$HOME/.local/bin:$PATH"
 
-      # Keep command overrides in interactive shells only.
+      # Overrides de commandes : shells interactifs uniquement.
       if [[ $- == *i* ]]; then
         alias grep='grep --color=auto'
         alias cat='bat --paging=never'

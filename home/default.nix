@@ -34,7 +34,6 @@
     htop
     btop
 
-    # Dev CLI
     gnumake
     gcc
     python3

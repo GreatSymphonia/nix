@@ -1,3 +1,7 @@
+# Bac à sable agent : conteneur systemd-nspawn isolé (OpenCode, omnictl,
+# kubectl, talosctl, ...). Commandes hôte, configuration et modèle de
+# sécurité : docs/agentbox.md.
+
 { config, lib, pkgs, ... }:
 
 let

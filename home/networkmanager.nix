@@ -1,3 +1,6 @@
+# Import des profils VPN (OpenVPN, WireGuard) depuis ~/Downloads à chaque
+# switch Home Manager. Voir docs/networking.md.
+
 { pkgs, lib, ... }:
 
 let

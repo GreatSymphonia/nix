@@ -94,7 +94,6 @@
     };
 
     panels = [
-      # Panneau supérieur : horloge, espaceur, Bluetooth, zone de notification.
       {
         location = "top";
         height = 24;
@@ -133,7 +132,6 @@
         ];
       }
 
-      # Bottom panel: launcher + task manager.
       {
         location = "bottom";
         height = 40;

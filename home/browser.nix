@@ -1,7 +1,7 @@
 { ... }:
 
 let
-  browser = "zen.desktop"; # <- remplace par le nom trouvé ci-dessus
+  browser = "zen.desktop";
 in
 {
   xdg.mimeApps = {

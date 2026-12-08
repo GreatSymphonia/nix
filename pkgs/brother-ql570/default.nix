@@ -59,7 +59,7 @@ stdenv.mkDerivation rec {
         chmod -R u+w lpr
 
         #
-        # Patch brcupsconfig.c for modern GCC/glibc.
+        # Patch de brcupsconfig.c pour un GCC/glibc récents.
         #
         cat > cupswrapper/brcupsconfig/brcupsconfig-patched.c <<'EOF'
     #include <stdlib.h>
@@ -69,7 +69,7 @@ stdenv.mkDerivation rec {
           >> cupswrapper/brcupsconfig/brcupsconfig-patched.c
 
         #
-        # Avoid unsafe strcpy() into fixed-size buffers.
+        # Évite les strcpy() non sûrs vers des buffers de taille fixe.
         #
         sed -i \
           's/strcpy(media_command,p+strlen(MEDIAEQ1));/strncpy(media_command,p+strlen(MEDIAEQ1),sizeof(media_command)-1); media_command[sizeof(media_command)-1]=0;/' \
@@ -118,12 +118,12 @@ stdenv.mkDerivation rec {
         mkdir -p $out
 
         #
-        # Install Brother LPR driver tree.
+        # Installe l'arborescence du pilote LPR Brother.
         #
         cp -r lpr/opt $out/
 
         #
-        # Install Brother userland tools.
+        # Installe les outils userland Brother.
         #
         mkdir -p $out/bin
 
@@ -134,8 +134,8 @@ stdenv.mkDerivation rec {
         fi
 
         #
-        # Install rebuilt brcupsconfpt1, although the wrapper below does not call it
-        # for now because the legacy helper still tries to reach /opt/brother.
+        # Installe le brcupsconfpt1 reconstruit ; le wrapper ci-dessous ne l'appelle
+        # pas encore, car le helper legacy essaie toujours d'atteindre /opt/brother.
         #
         mkdir -p \
           $out/opt/brother/PTouch/ql570/cupswrapper
@@ -145,14 +145,14 @@ stdenv.mkDerivation rec {
           $out/opt/brother/PTouch/ql570/cupswrapper/brcupsconfpt1
 
         #
-        # Patch hardcoded /opt/brother paths in Brother shell scripts.
+        # Patch des chemins /opt/brother en dur dans les scripts shell Brother.
         #
         substituteInPlace \
           $out/opt/brother/PTouch/ql570/lpd/filterql570 \
           --replace "/opt/brother" "$out/opt/brother"
 
         #
-        # Patch pstops path and any PATH=/usr/bin reset.
+        # Patch du chemin pstops et des réinitialisations de PATH=/usr/bin.
         #
         sed -i \
           "s#/usr/bin/pstops#${psutils}/bin/pstops#g" \
@@ -167,7 +167,7 @@ stdenv.mkDerivation rec {
           $out/opt/brother/PTouch/ql570/lpd/filterql570
 
         #
-        # Patch shebangs for shell scripts.
+        # Patch des shebangs des scripts shell.
         #
         patchShebangs \
           $out/opt/brother/PTouch/ql570/lpd/filterql570
@@ -178,7 +178,7 @@ stdenv.mkDerivation rec {
         fi
 
         #
-        # Inject PATH into Brother shell scripts.
+        # Injecte PATH dans les scripts shell Brother.
         #
         sed -i "2iexport PATH=$BROTHER_PATH:\$PATH" \
           $out/opt/brother/PTouch/ql570/lpd/filterql570
@@ -189,7 +189,7 @@ stdenv.mkDerivation rec {
         fi
 
         #
-        # Patch old i386 ELF binaries.
+        # Patch des anciens binaires ELF i386.
         #
         for f in \
           $out/opt/brother/PTouch/ql570/lpd/rastertobrpt1 \
@@ -206,14 +206,14 @@ stdenv.mkDerivation rec {
         done
 
         #
-        # Install PPD.
+        # Installe le PPD.
         #
         install -Dm644 \
           cupswrapper/ppd/brother_ql570_printer_en.ppd \
           $out/share/cups/model/brother_ql570_printer_en.ppd
 
         #
-        # Install CUPS filter wrapper.
+        # Installe le wrapper de filtre CUPS.
         #
         mkdir -p $out/lib/cups/filter
 
@@ -247,7 +247,8 @@ stdenv.mkDerivation rec {
     fi
 
     #
-    # Use Brother's config helper. Ignore failure for now, but keep stderr silent.
+    # Utilise le helper de configuration Brother. On ignore l'échec pour
+    # l'instant, tout en gardant stderr silencieux.
     #
     "@out@/opt/brother/PTouch/ql570/cupswrapper/brcupsconfpt1" \
       ql570 \
@@ -258,7 +259,7 @@ stdenv.mkDerivation rec {
       >/dev/null 2>&1 || true
 
     #
-    # Force installed roll size for now: 62mm x 29mm.
+    # Force la taille de rouleau installée pour l'instant : 62 mm x 29 mm.
     #
     if [ -n "$BRPRINTERRCFILE" ] && [ -f "$BRPRINTERRCFILE" ]; then
       if grep -q '^MediaSize=' "$BRPRINTERRCFILE"; then

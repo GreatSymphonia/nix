@@ -9,10 +9,10 @@
 }:
 
 let
-  wine = pkgs.wineWow64Packages.staging; # 32+64-bit, wine-staging branch
+  wine = pkgs.wineWow64Packages.staging; # wine-staging, 32 + 64 bits
   winePrefix = "${config.home.homeDirectory}/.wineableton";
 
-  # Must match what the installer actually created under drive_c.
+  # Doit correspondre à ce que l'installateur a réellement créé sous drive_c.
   liveVersion = "12";
   edition = "Standard"; # "Standard" / "Suite" / "Lite"
 
@@ -67,7 +67,7 @@ in
   xdg.desktopEntries.abletonlive = {
     name = "Ableton Live ${liveVersion} ${edition}";
     exec = "abletonlive %U";
-    icon = "abletonlive"; # placeholder; extract a real .ico with icoutils if you want one
+    icon = "abletonlive"; # icône par défaut ; extraire un vrai .ico avec icoutils si besoin
     type = "Application";
     terminal = false;
     categories = [

@@ -1,3 +1,6 @@
+# Session SwayFX : même base que Sway + effets, waybar flottante, bascule
+# d'écrans via kanshi, menu scratchpad. Voir docs/sway.md.
+
 {
   config,
   lib,
@@ -141,7 +144,6 @@ let
     default_dim_inactive 0.12
     dim_inactive_colors.unfocused #000000FF
     dim_inactive_colors.urgent    #900000FF
-    # for_window [app_id="mpv"] dim_inactive 0.0
 
     layer_effects "waybar" {
       blur enable;
@@ -169,9 +171,6 @@ let
     for_window [app_id="nm-connection-editor"] floating enable
 
     bindsym $mod+Ctrl+Next exec ${scratchpadMenu}/bin/scratchpad-menu
-
-    # scratchpad_minimize enable
-    # animation_duration_ms 200
   '';
 in
 {
