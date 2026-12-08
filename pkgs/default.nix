@@ -29,6 +29,8 @@ in
     '';
   });
 
+  # omnictl : suit nixpkgs-unstable (pas de pin) ; mise à jour par
+  # `nix flake update` + rebuild.
   omnictl = unstable.omnictl;
   sway-scripts = import ./sway-scripts.nix { pkgs = final; };
   dusklight = final.callPackage ./dusklight.nix { };
