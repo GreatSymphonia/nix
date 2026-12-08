@@ -1,0 +1,107 @@
+# Sway / SwayFX
+
+Deux sessions Wayland coexistent, avec la même base de configuration
+(`home/sway/`) : **Sway** (vanilla, légère) et **SwayFX** (effets visuels).
+Le choix se fait dans la liste de sessions du greeter (SDDM).
+
+## Différences entre les deux sessions
+
+| | Sway | SwayFX |
+|---|---|---|
+| Effets | non | blur, ombres, coins arrondis, assombrissement des fenêtres inactives |
+| Waybar | barre fixe (haut de DP-9) | barre flottante (marges, coins arrondis, translucidité) |
+| Écrans | positions statiques | `kanshi` bascule automatiquement dock/undock (eDP-1) |
+| Menu scratchpad | non | `Meta+Ctrl+Next` (fenêtres cachées) |
+| Garde-fou waybar | service `waybar-watchdog` (`swaymsg reload`) | superviseur dédié (relance waybar, log dans `$XDG_RUNTIME_DIR/waybar-swayfx.log`) |
+
+Le lanceur SwayFX exporte `QT_QPA_PLATFORMTHEME=kde` et pointe
+`XDG_CONFIG_DIRS` vers `~/.config/kdedefaults` pour garder le thème Qt/KDE
+(Dolphin, Kate, …) et les couleurs de Plasma ; la config dédiée est générée
+dans `~/.config/swayfx/config` (dérivée de la config Sway : eDP-1 non
+désactivé, waybar remplacée par le superviseur).
+
+## Raccourcis (parité KDE)
+
+`$mod` = `Meta`.
+
+| Raccourci | Action | Équivalent KDE |
+|---|---|---|
+| `Meta` (seul) | lanceur (wofi) | KRunner |
+| `Alt+F1` | lanceur | « activate application launcher » |
+| `Meta+L` | verrouiller | `Meta+L` |
+| `Alt+Tab` / `Alt+Shift+Tab` | fenêtre suivante/précédente (toutes les fenêtres) | Walk Through Windows |
+| `Meta+flèches` | déplacer le focus (curseur replacé en bas-droite) | — |
+| `Meta+Shift+flèches` | déplacer la fenêtre | Quick Tile |
+| `Meta+PgUp` | plein écran | Window Maximize |
+| `Meta+PgDown` / `Meta+Shift+PgDown` | scratchpad / rappeler | (Window Minimize) |
+| `Meta+1…0` | workspace 1…10 | task manager entry 1/2/3 |
+| `Meta+Shift+1…0` | déplacer la fenêtre vers le workspace | — |
+| `Meta+Return` / `Ctrl+Alt+T` | terminal (Ghostty) | — |
+| `Meta+E` | Dolphin | — |
+| `Alt+F4` | fermer la fenêtre | Alt+F4 |
+| `Meta+Shift+Space` | flottant/tuilé | — |
+| `Meta+R` | mode redimensionnement (flèches, Échap) | — |
+| `Ctrl+Alt+Del` | menu de session (verrouiller/suspendre/déconnexion/redémarrer/éteindre) | Leave… |
+| `Meta+Shift+S` | menu SSH (hôtes de `~/.ssh/config`) | — |
+| `Meta+V` | historique du presse-papiers | `Win+V` |
+| `Print` / `Meta+Print` / `Shift+Print` | capture plein écran / zone (Spectacle : grim+slurp+swappy) | — |
+| `XF86*` (volume, luminosité, média) | identiques aux touches multimédias | — |
+
+## Écrans
+
+Mapping 1:1 de la disposition KDE : `DP-11` (gauche), `DP-9` (centre, porte la
+barre waybar), `DP-10` (droite), chacun en 1920×1080 à son taux natif EDID.
+
+L'écran interne `eDP-1` est **désactivé par défaut** (setup : laptop docké,
+capot fermé). Le réactiver :
+
+```bash
+swaymsg output eDP-1 enable
+```
+
+En session SwayFX, `kanshi` automatise la bascule : profil `docked`
+(eDP-1 éteint, trois DP) quand les docks sont branchés, profil `undocked`
+(eDP-1 allumé, scale 1.25) sinon.
+
+## Icône batterie (waybar)
+
+- **Clic molette** : désactive/réactive la veille automatique (verrouillage +
+  dpms de `swayidle`). L'inhibition passe par une fenêtre factice invisible
+  (`idle-inhibitor-dummy`, `inhibit_idle open`) — l'icône passe au jaune tant
+  que la veille est inhibée.
+- **Clic gauche** : cycle des profils d'alimentation
+  (`power-profiles-daemon` : balanced → performance → power-saver).
+- Tooltip : capacité, statut, profil d'alimentation, état de la veille.
+
+## Presse-papiers
+
+`cliphist` capture l'historique en tâche de fond ; `Meta+V` ouvre le menu
+wofi (lecture seule) — équivalent de `Win+V`.
+
+## Notifications
+
+`swaync` remplace mako : centre de notifications avec historique (équivalent
+du centre Plasma). Dans la waybar, clic gauche sur l'icône = panneau
+d'historique, clic droit = mode « Ne pas déranger ».
+
+## Audio / réseau / Bluetooth
+
+Les applets `nm-applet`, `pasystray` et `blueman-applet` tournent comme des
+services `exec` avec un vrai menu interactif au clic (tray waybar) —
+équivalent des applets Plasma.
+
+## Verrouillage / veille
+
+- `swayidle` : verrouillage à 5 min, écran éteint à 10 min ; verrouillage
+  avant chaque sommeil.
+- `swaylock` : thème Catppuccin, authentification PAM (service PAM déclaré
+  dans `modules/nixos/desktop/sway.nix`).
+- Périphériques amovibles : montage automatique + icône de tray via `udiskie`
+  (équivalent du « device notifier » Plasma ; requiert `services.udisks2`).
+
+## Fichiers concernés
+
+- `home/sway/` : session vanilla (config, waybar, wofi, notifications, verrouillage, veille).
+- `home/swayfx.nix` : config SwayFX dérivée (waybar flottante, kanshi, menu scratchpad, superviseur waybar).
+- `modules/nixos/desktop/sway.nix` / `swayfx.nix` : session greeter, PAM, udisks2.
+- `pkgs/sway-scripts.nix` : scripts (menus, focus, batterie, captures, profil d'alimentation).

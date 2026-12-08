@@ -1,0 +1,55 @@
+# Réseau — profils VPN
+
+Les profils VPN ne vivent pas dans le dépôt : ils sont importés de
+`~/Downloads` vers NetworkManager à chaque switch Home Manager
+(`home/networkmanager.nix`).
+
+## Profils importés
+
+| Fichier source | Connexion | Type | Traitement particulier |
+|---|---|---|---|
+| `/home/louis/Downloads/Sysadmin-LanETS.ovpn` | `Sysadmin-LanETS` | OpenVPN | — |
+| `/home/louis/Downloads/louis.conf` | `louis` | WireGuard | `AllowedIPs` réécrit : `0.0.0.0/0,::/0` → `10.0.21.0/24` (split tunneling local) |
+
+## Mécanisme
+
+À chaque activation Home Manager, après `writeBoundary` :
+
+1. Le fichier source est copié (mode 600) dans
+   `/home/louis/.netconfig/networkmanager/` (dossier 700).
+2. Pour le profil WireGuard, la réécriture `AllowedIPs` est appliquée sur la
+   copie.
+3. `nmcli connection import` est lancé **seulement si une connexion du même
+   nom n'existe pas déjà** ; la connexion importée est ensuite renommée en la
+   connexion voulue.
+
+Fichier source absent → import ignoré silencieusement (pas d'erreur, pas
+d'effet).
+
+## Rotation d'un profil
+
+L'import est idempotent : si la connexion existe déjà, le nouveau fichier
+n'est **pas** pris en compte. Pour appliquer un nouveau fichier (nouvelles
+clés/certs) :
+
+```bash
+nmcli connection delete louis            # ou Sysadmin-LanETS
+# remplacer le fichier dans ~/Downloads
+nixrebuild                              # = sudo nixos-rebuild switch --flake /etc/nixos#nixos
+```
+
+Alternative : modifier le profil directement dans l'interface NetworkManager
+(`nm-connection-editor`) — il est conservé au rebuild tant que la connexion
+n'est pas supprimée.
+
+## Fragilité assumée
+
+Les chemins `~/Downloads` sont en dur : un profil disparu de Downloads
+n'empêche pas le rebuild, mais la connexion devra être recréée (fichier +
+`nmcli connection delete` + rebuild). À terme, déplacer les profils vers un
+emplacement durable.
+
+## Fichiers concernés
+
+- `home/networkmanager.nix` : import des profils.
+- `modules/nixos/core/networking.nix` : NetworkManager + plugin OpenVPN.
