@@ -16,9 +16,9 @@ Configuration NixOS de Louis : flake unique, Home Manager intégré à NixOS, Pl
 │   ├── core/                       # nix, locale, réseau, utilisateurs
 │   ├── hardware/                   # audio, Bluetooth, boot, imprimante
 │   ├── desktop/                    # Plasma, Sway, SwayFX
-│   └── services/                   # flatpak, virtualisation, Android
+│   └── services/                   # agentbox, flatpak, virtualisation, Android
 ├── pkgs/                           # overlay et dérivations de paquets
-└── docs/                           # documentation longue (Ableton, OpenCode, Secure Boot)
+└── docs/                           # documentation par sujet (voir « Documentation »)
 ```
 
 Home Manager n'a qu'un seul point d'entrée : `home-manager.users.louis`, défini dans `hosts/nixos/default.nix` et appliqué à chaque rebuild NixOS. Il n'y a plus de `homeConfigurations` autonome.
@@ -75,37 +75,23 @@ Définis dans `home/shell.nix` :
 - principaux : `main home shell flake lock git editors apps theme`
 - modules : préfixe `mod/`, par exemple `enixcfg mod/audio` ou `enixcfg mod/desktop`
 
-## OpenCode
+## Documentation
 
-OpenCode CLI et OpenCode Desktop sont installés depuis `nixpkgs-unstable` via `home/opencode.nix`. Les mises à jour automatiques sont désactivées : le paquet suit le flake.
+La documentation détaillée par sujet vit dans `docs/` :
 
-La configuration et les procédures de repli sont documentées dans `docs/opencode.md`.
-
-## Obsidian
-
-Obsidian et le vault `~/Obsidian` sont configurés dans `home/obsidian.nix`. Les plugins communautaires et les thèmes proviennent du flake tiers [`nix-obsidian-extensions`](https://github.com/karaolidis/nix-obsidian-extensions) et sont liés depuis le Nix store : ils ne peuvent donc pas être mis à jour depuis l'interface d'Obsidian.
-
-Pour mettre à jour les plugins et les thèmes :
-
-```bash
-cd /etc/nixos
-
-# Met à jour uniquement le flake des extensions Obsidian
-nix flake update obsidian-extensions
-
-# Vérifie la construction, puis applique
-sudo nixos-rebuild build --flake .#nixos
-sudo nixos-rebuild switch --flake .#nixos
-```
-
-Pour ajouter ou retirer un plugin, modifier la liste `settings.communityPlugins` dans `home/obsidian.nix`, puis relancer `nixos-rebuild switch`. Les thèmes se gèrent de la même façon via `settings.themes`.
-
-## Guitar Pro 8 / Guitarix
-
-Guitar Pro 8 tourne via Wine dans `~/.wineguitarpro` (`home/guitar-pro.nix`). Latence minimale : ~512 échantillons, imposée par GP8 — voir `docs/guitar-pro.md`. Pour le monitoring avec effets, utiliser **Guitarix** (`home/guitarix.nix`, `docs/guitarix.md`).
+| Doc | Contenu |
+|---|---|
+| `docs/ableton.md` | Ableton Live sous Wine : installation manuelle, notes |
+| `docs/agentbox.md` | Bac à sable agent : `ocagent`, `agentlogin`, modèle de sécurité |
+| `docs/guitar-pro.md` | Guitar Pro 8 sous Wine : installation, notes |
+| `docs/guitarix.md` | Guitarix : monitoring basse latence (JACK/PipeWire) |
+| `docs/networking.md` | Profils VPN NetworkManager : import depuis `~/Downloads`, rotation |
+| `docs/obsidian.md` | Obsidian : vault, plugins et thèmes, mises à jour |
+| `docs/opencode.md` | OpenCode CLI/desktop : provider OmniRoute, clé API, replis |
+| `docs/secure-boot.md` | Secure Boot : état, vérification, ré-enrôlement |
+| `docs/sway.md` | Sessions Sway et SwayFX : parité KDE, écrans, icône batterie |
 
 ## Notes
 
 - Si une commande flake échoue à cause de Git, vérifier que les fichiers nécessaires sont suivis (`git add`).
 - Après modification d'un alias, ouvrir un nouveau shell ou relancer la configuration.
-- Les chemins en dur restants sont inventoriés dans `/etc/docs/refactor-nixos.md` et seront traités dans une session dédiée.

@@ -5,23 +5,52 @@ OpenCode est installé en deux parties :
 - **CLI/TUI** : module Home Manager `programs.opencode` dans `home/opencode.nix` ;
 - **client desktop** : paquet `opencode-desktop`, ajouté à `home.packages`.
 
-Les deux proviennent de `nixpkgs-unstable` (version 2.x). Le handler `x-scheme-handler/opencode` est enregistré pour que les liens `opencode://` ouvrent le client desktop.
+Les deux proviennent de `nixpkgs-unstable` (version 2.x). Le handler
+`x-scheme-handler/opencode` est enregistré pour que les liens `opencode://`
+ouvrent le client desktop.
 
 ## Configuration actuelle
 
 ```nix
 programs.opencode = {
   enable = true;
-  package = unstable.opencode;
-  settings.autoupdate = false;
+  package = pkgs.unstable.opencode;
+  settings = {
+    autoupdate = false;
+    provider.omniroute = {
+      npm = "@ai-sdk/openai-compatible";
+      name = "OmniRoute";
+      options = {
+        baseURL = "https://omniroute.etsmtl.club/v1";
+        apiKey = "{file:$HOME/.config/opencode/omniroute.key}";
+      };
+      models = {
+        "auto".name = "Auto-Combo";
+        "qwen3.8:27b-mq4-xts".name = "Qwen 3.8 Hipfire";
+      };
+    };
+  };
   tui.theme = "system";
   extraPackages = with pkgs; [ git ripgrep fd ];
 };
-
-home.packages = [ unstable.opencode-desktop ];
 ```
 
-`autoupdate = false` est important : sans cela, OpenCode tenterait de se mettre à jour hors de Nix et le binaire deviendrait incohérent avec le flake.
+`autoupdate = false` est important : sans cela, OpenCode tenterait de se
+mettre à jour hors de Nix et le binaire deviendrait incohérent avec le flake.
+
+## Clé API
+
+Le provider OmniRoute lit la clé dans `~/.config/opencode/omniroute.key` :
+le fichier est lu au chargement et son contenu sert de clé API — le chemin,
+jamais la clé, est référencé dans la configuration. Le fichier vit hors
+dépôt :
+
+```bash
+install -Dm600 /dev/stdin ~/.config/opencode/omniroute.key <<< "VOTRE_CLE"
+```
+
+Sans fichier (ou vide), le provider ne fonctionne pas. En cas de rotation,
+remplacer le contenu du fichier puis relancer OpenCode.
 
 ## Mise à jour
 
@@ -37,24 +66,21 @@ sudo nixos-rebuild switch --flake /etc/nixos#nixos
 Si une régression unstable bloque l'usage, remplacer dans `home/opencode.nix` :
 
 ```nix
-package = pkgs.opencode;                 # au lieu de unstable.opencode
-home.packages = [ pkgs.opencode-desktop ]; # au lieu de unstable.opencode-desktop
+package = pkgs.opencode;                   # au lieu de pkgs.unstable.opencode
+home.packages = [ pkgs.opencode-desktop ];  # au lieu de pkgs.unstable.opencode-desktop
 ```
 
-La version stable de nixpkgs 26.05 est 1.15.10. Le reste de la configuration (settings, thème, handler MIME) reste identique.
+La version stable de nixpkgs 26.05 est 1.15.10. Le reste de la configuration
+(provider, thème, handler MIME) reste identique.
 
-## Repli 2 — utiliser un modèle non intégré
+## Repli 2 — verrouiller un modèle
 
-Si le modèle intégré par défaut pose problème (indisponibilité, quota, comportement), définir un modèle explicite dans les réglages Home Manager :
+Deux modèles sont exposés par le provider OmniRoute : `auto` (Auto-Combo) et
+`qwen3.8:27b-mq4-xts`. Pour forcer l'un d'eux au lieu du choix par défaut :
 
 ```nix
-programs.opencode.settings = {
-  autoupdate = false;
-  model = "provider/model-id";
-};
+programs.opencode.settings.model = "omniroute/auto";
 ```
-
-Le modèle doit correspondre à un fournisseur configuré dans OpenCode. La valeur exacte dépend du fournisseur utilisé ; la documenter ici après l'avoir validée.
 
 ## Vérification
 
@@ -62,6 +88,8 @@ Le modèle doit correspondre à un fournisseur configuré dans OpenCode. La vale
 opencode --version
 command -v opencode-desktop
 xdg-mime query default x-scheme-handler/opencode
+ls -l ~/.config/opencode/omniroute.key
 ```
 
-La dernière commande doit renvoyer `ai.opencode.desktop.desktop`.
+La troisième commande doit renvoyer `ai.opencode.desktop.desktop`. Dans le
+TUI, `/models` doit lister les modèles OmniRoute.
