@@ -64,6 +64,7 @@
     screen
     ripgrep
     unstable.clonehero
+    unstable.vesktop
     yarg
     wireguard-tools
     zen-browser
@@ -80,7 +81,6 @@
     cargo
     luarocks
     go
-    vesktop
     musescore
     muse-sounds-manager
 

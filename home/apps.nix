@@ -32,6 +32,7 @@
     parted
     grub2_efi
     dosfstools
+    element-desktop
 
     (wrapHelm kubernetes-helm {
       plugins = with pkgs.kubernetes-helmPlugins; [
