@@ -163,6 +163,11 @@
         "window.commandCenter" = false;
         "window.zoomPerWindow" = false;
         "workbench.editor.empty.hint" = "hidden";
+        # Markdown : éditeur de texte standard, au lieu du custom editor
+        # Markdown (extension Office Viewer)
+        "workbench.editorAssociations" = {
+          "*.md" = "default";
+        };
         "chat.tips.enabled" = false;
         "typescript.updateImportsOnFileMove.enabled" = "always";
         "plantuml.urlFormat" = "png";
