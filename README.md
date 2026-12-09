@@ -82,6 +82,7 @@ La documentation détaillée par sujet vit dans `docs/` :
 | Doc | Contenu |
 |---|---|
 | `docs/ableton.md` | Ableton Live sous Wine : installation manuelle, notes |
+| `docs/eden.md` | Émulateur Eden : wrapper XWayland, manette Lic Pro Controller |
 | `docs/agentbox.md` | Bac à sable agent : `ocagent`, `agentlogin`, modèle de sécurité |
 | `docs/guitar-pro.md` | Guitar Pro 8 sous Wine : installation, notes |
 | `docs/guitarix.md` | Guitarix : monitoring basse latence (JACK/PipeWire) |

@@ -32,6 +32,21 @@ in
   # omnictl : suit nixpkgs-unstable (pas de pin) ; mise à jour par
   # `nix flake update` + rebuild.
   omnictl = unstable.omnictl;
+
+  # Eden 0.2.1 : le plugin Qt 6 Wayland crée la fenêtre de rendu en 0x0
+  # (QTBUG-95817). eglSwapBuffers échoue alors avec EGL_BAD_SURFACE (0x300d)
+  # et aucune image n'est présentée : écran noir, 0 FPS, audio et menus actifs.
+  # Forcer XCB (XWayland) contourne le bug avec Vulkan comme avec OpenGL.
+  eden = final.symlinkJoin {
+    name = "eden-xcb";
+    paths = [ final.unstable.eden ];
+    nativeBuildInputs = [ final.makeWrapper ];
+    postBuild = ''
+      rm -f "$out/bin/eden"
+      makeWrapper ${final.unstable.eden}/bin/eden $out/bin/eden --set QT_QPA_PLATFORM xcb
+    '';
+  };
+
   sway-scripts = import ./sway-scripts.nix { pkgs = final; };
   dusklight = final.callPackage ./dusklight.nix { };
   pandoc-xelatex = final.callPackage ./pandoc-xelatex.nix { };
