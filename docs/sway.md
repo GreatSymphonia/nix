@@ -20,6 +20,33 @@ Le lanceur SwayFX exporte `QT_QPA_PLATFORMTHEME=kde` et pointe
 dans `~/.config/swayfx/config` (dérivée de la config Sway : eDP-1 non
 désactivé, waybar remplacée par le superviseur).
 
+## Démons KDE sous Sway / SwayFX
+
+`home/kde-nonplasma.nix` neutralise l'**activation D-Bus** de `org.kde.kded6`
+et de `org.freedesktop.impl.portal.desktop.kde` dès que
+`XDG_CURRENT_DESKTOP` vaut `sway`/`swayfx` (ou que `SWAYFX_SESSION=1`). Ces
+variables sont poussées dans l'environnement d'activation D-Bus par la
+session, donc le filtre s'applique à **toute** application KDE et à **tout**
+type de fichier : ni Dolphin, ni Ark, ni Kate ne peuvent faire démarrer un
+démon KDE « par-dessus » Sway. En session Plasma, le wrapper exécute le vrai
+binaire — rien ne change.
+
+Pourquoi : kded6 charge le module `gtkconfig`, qui prend la propriété de
+`_XSETTINGS_S0` sur Xwayland. Ce changement de réglages global provoquait une
+rafale de `SIGSEGV` (`error 14`, callback `GFileMonitor` sautant dans une page
+non mappée) dans waybar, Zen, `nm-applet`, `pasystray`, `blueman`, `udiskie` et
+`xdg-desktop-portal-gtk`. Les backtraces et la récurrence après
+`nixos-rebuild switch` (le GC du store supprime les anciens chemins) pointent
+vers des processus graphiques démarrés avec une génération Nix périmée ; un
+changement de réglages suffit à les faire sauter. **Après un
+`nixos-rebuild switch`, se déconnecter et se reconnecter** reste recommandé
+pour repartir avec des processus frais.
+
+Le garde-fou `waybar-watchdog` (Sway vanilla) et le superviseur de
+`home/swayfx.nix` relancent waybar ; ce dernier efface `WAYLAND_SOCKET` (fd
+transmis par sway à son enfant direct, invalide pour le petit-fils waybar)
+pour éviter la boucle « Bar need to run under Wayland ».
+
 ## Raccourcis (parité KDE)
 
 `$mod` = `Meta`.
@@ -101,6 +128,7 @@ services `exec` avec un vrai menu interactif au clic (tray waybar) —
 
 ## Fichiers concernés
 
+- `home/kde-nonplasma.nix` : activation D-Bus des démons KDE neutralisée hors Plasma.
 - `home/sway/` : session vanilla (config, waybar, wofi, notifications, verrouillage, veille).
 - `home/swayfx.nix` : config SwayFX dérivée (waybar flottante, kanshi, menu scratchpad, superviseur waybar).
 - `modules/nixos/desktop/sway.nix` / `swayfx.nix` : session greeter, PAM, udisks2.

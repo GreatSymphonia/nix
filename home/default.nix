@@ -8,6 +8,7 @@
     ./git.nix
     ./editors.nix
     ./apps.nix
+    ./kde-nonplasma.nix
     ./opencode.nix
     ./flatpak.nix
     ./theme.nix

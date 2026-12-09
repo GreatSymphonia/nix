@@ -55,6 +55,17 @@ let
     log="''${XDG_RUNTIME_DIR:-/tmp}/waybar-swayfx.log"
     child=""
     trap 'if [ -n "$child" ]; then kill "$child" 2>/dev/null; fi; exit 0' TERM INT
+
+    # sway transmet un fd WAYLAND_SOCKET à son enfant direct (ce script).
+    # waybar est un petit-fils : conserver WAYLAND_SOCKET lui fait utiliser un
+    # fd inexistant au lieu de WAYLAND_DISPLAY, et il sort en boucle avec
+    # « Bar need to run under Wayland » (cf. $XDG_RUNTIME_DIR/waybar-swayfx.log).
+    unset WAYLAND_SOCKET
+    if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+      echo "WAYLAND_DISPLAY absent : waybar ne peut pas démarrer" >>"$log"
+      exit 1
+    fi
+
     while true; do
       ${waybarPkg}/bin/waybar -c ${waybarFxConfig} -s ${waybarFxStyle} "$@" >>"$log" 2>&1 &
       child=$!
