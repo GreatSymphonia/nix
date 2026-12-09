@@ -19,10 +19,22 @@
       # vrai menu interactif au clic, comme les applets Plasma. Les modules
       # restants sont réduits à l'icône.
       modules-right = [
+        "custom/bluetooth"
         "custom/notification"
         "custom/battery"
         "tray"
       ];
+
+      # Bluetooth : clic = blueman-manager (fenêtre complète d'appairage,
+      # gestion de la confiance et des connexions), plutôt que le minuscule
+      # menu de l'applet dans le tray.
+      "custom/bluetooth" = {
+        exec = "${pkgs.sway-scripts}/bin/bluetooth-status";
+        return-type = "json";
+        interval = 10;
+        on-click = "${pkgs.blueman}/bin/blueman-manager";
+        format = "{text}";
+      };
 
       "sway/workspaces".disable-scroll = true;
       clock = {
@@ -99,6 +111,7 @@
 
       #mode,
       #custom-battery,
+      #custom-bluetooth,
       #tray {
         color: @text;
         padding: 0 8px;
@@ -111,6 +124,17 @@
       }
       #custom-battery.charging {
         color: @green;
+      }
+
+      /* Bluetooth : état de l'adaptateur / appareils connectés. */
+      #custom-bluetooth.on {
+        color: @blue;
+      }
+      #custom-bluetooth.connected {
+        color: @green;
+      }
+      #custom-bluetooth.off {
+        color: @subtext0;
       }
 
       #clock {

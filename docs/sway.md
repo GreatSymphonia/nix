@@ -65,6 +65,7 @@ pour éviter la boucle « Bar need to run under Wayland ».
 | `Meta+Shift+1…0` | déplacer la fenêtre vers le workspace | — |
 | `Meta+Return` / `Ctrl+Alt+T` | terminal (Ghostty) | — |
 | `Meta+E` | Dolphin | — |
+| `Meta+B` | Gestionnaire Bluetooth (Blueman) | — |
 | `Alt+F4` | fermer la fenêtre | Alt+F4 |
 | `Meta+Shift+Space` | flottant/tuilé | — |
 | `Meta+R` | mode redimensionnement (flèches, Échap) | — |
@@ -116,6 +117,11 @@ d'historique, clic droit = mode « Ne pas déranger ».
 Les applets `nm-applet`, `pasystray` et `blueman-applet` tournent comme des
 services `exec` avec un vrai menu interactif au clic (tray waybar) —
 équivalent des applets Plasma.
+
+Pour l'appairage, la waybar affiche aussi un module `custom/bluetooth`
+(icône + nombre d'appareils connectés) dont le clic ouvre **Blueman Manager**
+(`blueman-manager`) : recherche, code PIN, confiance et connexion dans une
+vraie fenêtre. Le même gestionnaire s'ouvre avec `Meta+B`.
 
 ## Verrouillage / veille
 

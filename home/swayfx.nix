@@ -41,6 +41,7 @@ let
       border-radius: 12px;
     }
     #custom-battery,
+    #custom-bluetooth,
     #custom-notification,
     #tray,
     #clock {

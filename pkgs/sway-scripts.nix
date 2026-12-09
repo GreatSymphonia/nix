@@ -160,6 +160,27 @@ let
     ${pkgs.procps}/bin/pkill -RTMIN+8 waybar || true
   '';
 
+  # État Bluetooth pour la waybar : icône + nombre d'appareils connectés,
+  # classe CSS on/off/connected et tooltip qui indique le clic.
+  bluetoothStatus = pkgs.writeShellScriptBin "bluetooth-status" ''
+    set -euo pipefail
+    show=$(${pkgs.bluez}/bin/bluetoothctl show 2>/dev/null || true)
+    case "$show" in
+      *"Powered: yes"*) state="activé"; class=on ;;
+      *) state="désactivé"; class=off ;;
+    esac
+    connected=$(${pkgs.bluez}/bin/bluetoothctl devices Connected 2>/dev/null | ${pkgs.coreutils}/bin/wc -l || true)
+    icon=$'󰂯'
+    text=$icon
+    if [ "$connected" -gt 0 ]; then
+      class=connected
+      text="$icon $connected"
+    fi
+    tooltip="Bluetooth $state — clic pour ouvrir le gestionnaire (appairage, confiance, connexion)"
+    ${pkgs.jq}/bin/jq -nc --arg text "$text" --arg tooltip "$tooltip" --arg class "$class" \
+      '{text: $text, tooltip: $tooltip, class: $class}'
+  '';
+
   batteryStatus = pkgs.writeShellScriptBin "battery-status" ''
         set -euo pipefail
         title="${idleInhibitDummyAppId}"
@@ -221,5 +242,6 @@ pkgs.symlinkJoin {
     toggleIdleInhibit
     cyclePowerProfile
     batteryStatus
+    bluetoothStatus
   ];
 }

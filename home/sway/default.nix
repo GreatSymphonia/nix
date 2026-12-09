@@ -130,6 +130,8 @@ in
       bindsym $mod+Return exec ${terminal}
       bindsym Ctrl+Alt+t exec ${terminal}
       bindsym $mod+e exec dolphin
+      # Bluetooth — gestionnaire Blueman : appairage / confiance / connexion.
+      bindsym $mod+b exec ${pkgs.blueman}/bin/blueman-manager
       bindsym Mod1+F4 kill
 
       # Navigation entre fenêtres — Alt+Tab / Alt+Shift+Tab, comme
