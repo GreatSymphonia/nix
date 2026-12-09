@@ -30,6 +30,7 @@
     grub2_efi
     dosfstools
     element-desktop
+    eden
 
     (wrapHelm kubernetes-helm {
       plugins = with pkgs.kubernetes-helmPlugins; [
