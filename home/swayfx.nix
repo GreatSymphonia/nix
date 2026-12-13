@@ -137,7 +137,7 @@ let
     gaps inner 6
     gaps outer 2
 
-    blur enable
+    blur disable
     blur_xray disable
     blur_passes 3
     blur_radius 5
@@ -158,23 +158,23 @@ let
     dim_inactive_colors.urgent    #900000FF
 
     layer_effects "waybar" {
-      blur enable;
+      blur disable;
       blur_ignore_transparent enable;
       shadows enable;
       corner_radius 12;
     }
     layer_effects "launcher" {
-      blur enable;
+      blur disable;
       blur_ignore_transparent enable;
       shadows enable;
       corner_radius 12;
     }
     layer_effects "swaync-notification-window" {
-      blur enable;
+      blur disable;
       blur_ignore_transparent enable;
     }
     layer_effects "swaync-control-center" {
-      blur enable;
+      blur disable;
       blur_ignore_transparent enable;
       shadows enable;
     }
