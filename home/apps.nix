@@ -12,6 +12,7 @@
 
     satisfactorymodmanager
     zed
+    unstable.antigravity-ide # IDE agentique Google (suit nixpkgs-unstable)
     ansible-lint
     fastfetch
     slack
