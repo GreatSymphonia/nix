@@ -11,6 +11,12 @@ in
 {
   inherit unstable;
 
+  # Le cloud-hypervisor 53.1 du canal stable est marqué insecure
+  # (GHSA-v7p5-939x-236r, exfiltration de fichiers de l'hôte via QCOW2).
+  # Le module libvirtd câble pkgs.cloud-hypervisor en dur pour virtchd :
+  # on substitue la version 55.0 d'unstable, déjà présente dans le flake.
+  cloud-hypervisor = unstable.cloud-hypervisor;
+
   zen-browser = inputs.zen-browser.packages.${system}.default;
 
   brother-ql570 = final.callPackage ./brother-ql570 {

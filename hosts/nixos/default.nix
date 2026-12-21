@@ -11,6 +11,7 @@
     ../../modules/nixos/hardware/bluetooth.nix
     ../../modules/nixos/hardware/boot.nix
     ../../modules/nixos/hardware/printer-brother-ql570.nix
+    ../../modules/nixos/hardware/wifi-mt7922.nix
 
     ../../modules/nixos/desktop/plasma.nix
     ../../modules/nixos/desktop/sway.nix

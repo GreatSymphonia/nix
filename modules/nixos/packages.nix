@@ -44,6 +44,7 @@
     nmap
     arp-scan
     mtr
+    iw
     tcpdump
     netcat
     whois
