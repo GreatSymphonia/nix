@@ -17,6 +17,12 @@ permettent de confirmer. Le pilote et le firmware seuls ne suffisent pas si la
 carte n'est pas énumérée (redémarrage à froid, carte bien insérée, modèle PCIe
 et non CNVi sur cette carte mère AMD).
 
+Si le Bluetooth de la carte fonctionne (périphérique USB `8087:...`) mais
+qu'aucun périphérique `0x8087` n'apparaît sur le bus PCI, la face Wi-Fi de la
+carte n'est pas énumérée : `lspci -vv -s 00:02.2` montre alors le port GPP6
+(bus 01) avec `Train+` mais `DLActive-`. Le pilote et les firmwares sont alors
+hors de cause — vérifier l'insertion/contact de la carte ou la carte elle-même.
+
 La carte Intel s'appuie sur le pilote du noyau (`iwlwifi` pour le Wi-Fi,
 `e1000e`/`igc`/`igb` pour l'Ethernet) et sur les microcodes `linux-firmware`,
 activés dans `modules/nixos/hardware/network-intel.nix`. Les anciens réglages
