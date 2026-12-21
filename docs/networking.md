@@ -4,6 +4,17 @@ Les profils VPN ne vivent pas dans le dépôt : ils sont importés de
 `~/Downloads` vers NetworkManager à chaque switch Home Manager
 (`home/networkmanager.nix`).
 
+## Backend et carte réseau
+
+Le backend est NetworkManager (`modules/nixos/core/networking.nix`) : il gère
+Wi-Fi, Ethernet et les VPN sans réglage propre à une carte.
+
+La carte Intel s'appuie sur le pilote du noyau (`iwlwifi` pour le Wi-Fi,
+`e1000e`/`igc`/`igb` pour l'Ethernet) et sur les microcodes `linux-firmware`,
+activés dans `modules/nixos/hardware/network-intel.nix`. Les anciens réglages
+de la MT7922 (`mt7921e.disable_aspm`) ont été supprimés : ils ne s'appliquent
+plus à cette carte.
+
 ## Profils importés
 
 | Fichier source | Connexion | Type | Traitement particulier |
@@ -53,3 +64,4 @@ emplacement durable.
 
 - `home/networkmanager.nix` : import des profils.
 - `modules/nixos/core/networking.nix` : NetworkManager + plugin OpenVPN.
+- `modules/nixos/hardware/network-intel.nix` : firmware et pilote de la carte Intel.

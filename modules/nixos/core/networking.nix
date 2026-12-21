@@ -6,8 +6,9 @@
     enable = true;
     plugins = [ pkgs.networkmanager-openvpn ];
 
-    # Désactive l'économie d'énergie Wi-Fi par défaut : sur la MT7922 elle
-    # ajoute du jitter et des micro-coupures (iw dev wlp1s0 get power_save).
+    # Désactive l'économie d'énergie Wi-Fi par défaut : elle peut provoquer du
+    # jitter et des micro-coupures, quelle que soit la carte
+    # (iw dev <interface> get power_save).
     settings = {
       "connection.wifi-powersave-off".type = "wifi";
       "connection.wifi-powersave-off".powersave = 2; # 0 = défaut, 1 = activé, 2 = désactivé
