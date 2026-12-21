@@ -9,6 +9,14 @@ Les profils VPN ne vivent pas dans le dépôt : ils sont importés de
 Le backend est NetworkManager (`modules/nixos/core/networking.nix`) : il gère
 Wi-Fi, Ethernet et les VPN sans réglage propre à une carte.
 
+Sous Sway, la liste des réseaux Wi-Fi vient de `nm-applet` dans le tray
+(`home/sway/default.nix`), pas d'un module waybar. Si le menu est vide,
+vérifier `nmcli general status` : `WIFI-HW missing` signifie que le noyau ne
+voit aucune carte sans fil — `lspci -nn | grep -i network` et `rfkill list`
+permettent de confirmer. Le pilote et le firmware seuls ne suffisent pas si la
+carte n'est pas énumérée (redémarrage à froid, carte bien insérée, modèle PCIe
+et non CNVi sur cette carte mère AMD).
+
 La carte Intel s'appuie sur le pilote du noyau (`iwlwifi` pour le Wi-Fi,
 `e1000e`/`igc`/`igb` pour l'Ethernet) et sur les microcodes `linux-firmware`,
 activés dans `modules/nixos/hardware/network-intel.nix`. Les anciens réglages

@@ -9,9 +9,11 @@
     # Désactive l'économie d'énergie Wi-Fi par défaut : elle peut provoquer du
     # jitter et des micro-coupures, quelle que soit la carte
     # (iw dev <interface> get power_save).
+    # Clé attendue par NetworkManager : [connection] wifi.powersave=2.
+    # Les anciennes clés « [connection.wifi-powersave-off] type/powersave »
+    # étaient ignorées avec un avertissement au démarrage de NM.
     settings = {
-      "connection.wifi-powersave-off".type = "wifi";
-      "connection.wifi-powersave-off".powersave = 2; # 0 = défaut, 1 = activé, 2 = désactivé
+      "connection"."wifi.powersave" = 2; # 0 = défaut, 1 = activé, 2 = désactivé
     };
   };
 
