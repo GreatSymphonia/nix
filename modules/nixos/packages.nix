@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 {
   programs.java = {
     enable = true;
@@ -38,7 +38,7 @@
     package = pkgs.mullvad-vpn;
   };
 
-  environment.systemPackages = with pkgs; [
+  environment.systemPackages = (with pkgs; [
     file
     vim
     nmap
@@ -46,6 +46,31 @@
     mtr
     iw
     tcpdump
+
+    # Outils de diagnostic système (matériel, CPU, réseau, stockage, perf)
+    pciutils
+    usbutils
+    lshw
+    hwinfo
+    dmidecode
+    cpuid
+    hwloc
+    numactl
+    lm_sensors
+    powertop
+    ethtool
+    wavemon
+    smartmontools
+    nvme-cli
+    hdparm
+    sysstat
+    iotop
+    atop
+    lsof
+    gdb
+    ltrace
+    zip
+
     netcat
     whois
     iperf3
@@ -96,5 +121,10 @@
         pillow
       ]
     ))
+  ]) ++ [
+    # Outils liés au noyau en cours (perf/turbostat/cpupower)
+    config.boot.kernelPackages.perf
+    config.boot.kernelPackages.turbostat
+    config.boot.kernelPackages.cpupower
   ];
 }
