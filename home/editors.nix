@@ -12,6 +12,7 @@
         esbenp.prettier-vscode
         dbaeumer.vscode-eslint
         redhat.vscode-yaml
+        yzane.markdown-pdf
 
         redhat.ansible
         ms-python.python
@@ -175,9 +176,15 @@
         "hediet.vscode-drawio.theme" = "dark";
         "hediet.vscode-drawio.appearance" = "dark";
         "markdown.links.openLocation" = "beside";
+        "markdown-pdf.executablePath" = "${pkgs.chromium}/bin/chromium";
         "vscode-kubernetes.log-viewer.destination" = "Terminal";
+        "vscode-kubernetes.kubectl-path" = "${pkgs.kubectl}/bin/kubectl";
+        "vscode-kubernetes.helm-path" = "${pkgs.kubernetes-helm}/bin/helm";
         "docker.extension.enableComposeLanguageServer" = false;
-        "vs-kubernetes.crd-code-completion" = "enabled";
+        "vs-kubernetes" = {
+          "crd-code-completion" = "enabled";
+          "vs-kubernetes.crd-code-completion" = "enabled";
+        };
 
         # SonarLint — JRE intégré incompatible avec NixOS, on pointe vers le système
         "sonarlint.ls.javaHome" = "${pkgs.temurin-bin-21}";

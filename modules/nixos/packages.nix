@@ -109,6 +109,7 @@
     go
     musescore
     muse-sounds-manager
+    chromium
 
     (python3.withPackages (
       python-pkgs: with python-pkgs; [
