@@ -52,10 +52,46 @@ let
 
   # Superviseur : relance waybar s'il meurt (pause de 2 s), sans toucher à sway,
   # et journalise sa sortie dans $XDG_RUNTIME_DIR/waybar-swayfx.log.
+  # SwayFX ne tue pas le `swaybar_command` précédent au `swaymsg reload` :
+  # chaque reload laissait un superviseur + une waybar en plus. On garde donc
+  # un seul superviseur via un pidfile (et flock pour sérialiser la prise de
+  # main), en terminant l'ancien avant de repartir avec la config courante.
   waybarFx = pkgs.writeShellScript "waybar-swayfx" ''
-    log="''${XDG_RUNTIME_DIR:-/tmp}/waybar-swayfx.log"
+    runtime="''${XDG_RUNTIME_DIR:-/tmp}"
+    log="$runtime/waybar-swayfx.log"
+    pidfile="$runtime/waybar-swayfx.pid"
+    lockfile="$runtime/waybar-swayfx.lock"
     child=""
-    trap 'if [ -n "$child" ]; then kill "$child" 2>/dev/null; fi; exit 0' TERM INT
+
+    cleanup() {
+      if [ -n "$child" ]; then
+        kill "$child" 2>/dev/null || true
+      fi
+      if [ -f "$pidfile" ] && [ "$(cat "$pidfile" 2>/dev/null)" = "$$" ]; then
+        rm -f "$pidfile"
+      fi
+      exit 0
+    }
+    trap cleanup TERM INT EXIT
+
+    exec {lockfd}>"$lockfile"
+    ${pkgs.util-linux}/bin/flock -x "$lockfd"
+    if [ -f "$pidfile" ]; then
+      old=$(cat "$pidfile" 2>/dev/null || true)
+      if [ -n "$old" ] && [ "$old" != "$$" ] && kill -0 "$old" 2>/dev/null; then
+        # Le trap de l'ancien superviseur tue sa propre waybar.
+        kill "$old" 2>/dev/null || true
+        for _ in $(seq 1 20); do
+          kill -0 "$old" 2>/dev/null || break
+          sleep 0.1
+        done
+        kill -KILL "$old" 2>/dev/null || true
+      fi
+    fi
+    printf '%s\n' "$$" > "$pidfile"
+    # Ne pas transmettre le fd de verrou à waybar (sinon un superviseur tué
+    # avec SIGKILL laisserait le verrou détenu par son enfant).
+    exec {lockfd}>&-
 
     # sway transmet un fd WAYLAND_SOCKET à son enfant direct (ce script).
     # waybar est un petit-fils : conserver WAYLAND_SOCKET lui fait utiliser un

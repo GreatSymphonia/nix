@@ -62,6 +62,50 @@ let
     [ -n "$host" ] && exec ${terminal} -e ${pkgs.openssh}/bin/ssh "$host"
   '';
 
+  # Lanceur VS Code : liste les dossiers récents locaux depuis le stockage
+  # partagé (SQLite) et ouvre celui choisi dans la fenêtre VS Code active.
+  # VS Code 1.151 stocke l'historique dans
+  # ~/.vscode-shared/sharedStorage/state.vscdb (clé history.recentlyOpenedPathsList),
+  # pas dans ~/.config/Code/User/globalStorage/storage.json.
+  vscodeMenu = pkgs.writeShellScriptBin "vscode-menu" ''
+    set -euo pipefail
+    db="$HOME/.vscode-shared/sharedStorage/state.vscdb"
+    if [ ! -r "$db" ]; then
+      ${pkgs.libnotify}/bin/notify-send "VSCode" "Historique introuvable ($db)"
+      exit 0
+    fi
+    folders=$(${pkgs.python3}/bin/python3 - "$db" <<'PY'
+import json, sqlite3, sys
+from urllib.parse import unquote, urlparse
+
+con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+try:
+    row = con.execute(
+        "SELECT value FROM ItemTable WHERE key = 'history.recentlyOpenedPathsList'"
+    ).fetchone()
+finally:
+    con.close()
+
+seen = set()
+if row:
+    for entry in json.loads(row[0]).get("entries", []):
+        parsed = urlparse(entry.get("folderUri", ""))
+        if parsed.scheme != "file":
+            continue  # vscode-remote:// non rouvrable via la CLI
+        path = unquote(parsed.path)
+        if path not in seen:
+            seen.add(path)
+            print(path)
+PY
+)
+    if [ -z "$folders" ]; then
+      ${pkgs.libnotify}/bin/notify-send "VSCode" "Aucun dossier récent trouvé"
+      exit 0
+    fi
+    folder=$(printf '%s\n' "$folders" | ${pkgs.wofi}/bin/wofi --dmenu --prompt "VSCode" --width 600 --height 400)
+    [ -n "$folder" ] && exec ${pkgs.unstable.vscode}/bin/code --reuse-window "$folder"
+  '';
+
   # Historique du presse-papiers "à la Win+V" : services.cliphist alimente
   # l'historique en tâche de fond, ce menu ne fait que le lire.
   clipboardMenu = pkgs.writeShellScriptBin "clipboard-menu" ''
@@ -236,6 +280,7 @@ pkgs.symlinkJoin {
     screenshotFull
     sessionMenu
     sshMenu
+    vscodeMenu
     clipboardMenu
     focusWarp
     altTab

@@ -71,6 +71,7 @@ pour éviter la boucle « Bar need to run under Wayland ».
 | `Meta+R` | mode redimensionnement (flèches, Échap) | — |
 | `Ctrl+Alt+Del` | menu de session (verrouiller/suspendre/déconnexion/redémarrer/éteindre) | Leave… |
 | `Meta+Shift+S` | menu SSH (hôtes de `~/.ssh/config`) | — |
+| `Meta+Shift+V` | menu VS Code (dossiers récents locaux) | — |
 | `Meta+V` | historique du presse-papiers | `Win+V` |
 | `Print` / `Meta+Print` / `Shift+Print` | capture plein écran / zone (Spectacle : grim+slurp+swappy) | — |
 | `XF86*` (volume, luminosité, média) | identiques aux touches multimédias | — |

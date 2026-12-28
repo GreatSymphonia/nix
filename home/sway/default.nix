@@ -116,6 +116,8 @@ in
 
       # Lanceur SSH — liste les hôtes de ~/.ssh/config dans wofi.
       bindsym $mod+Shift+s exec ${scripts}/bin/ssh-menu
+      # Lanceur VS Code — liste les dossiers récents (locaux) dans wofi.
+      bindsym $mod+Shift+v exec ${scripts}/bin/vscode-menu
       bindsym $mod+v exec ${scripts}/bin/clipboard-menu
 
       # Lanceur — Meta seul ouvre wofi, comme KRunner sous KDE (Meta seul).
