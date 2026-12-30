@@ -149,4 +149,18 @@
       };
     };
   };
+  programs.readline = {
+    enable = true; # génère ~/.inputrc
+    variables = {
+      show-all-if-ambiguous = true;
+      completion-ignore-case = true;
+      menu-complete-display-prefix = true;
+    };
+    bindings = {
+      "\\t" = "menu-complete";               # Tab
+      "\\e[Z" = "menu-complete-backward";    # Shift+Tab
+      "\\e[A" = "history-search-backward";   # flèche haut
+      "\\e[B" = "history-search-forward";    # flèche bas
+    };
+  };
 }

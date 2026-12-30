@@ -122,6 +122,14 @@
         pillow
       ]
     ))
+
+    # Runtime Vulkan accessible depuis un shell simple (loader, ICDs Mesa, diagnostic)
+    vulkan-loader
+    vulkan-tools
+    (pkgs.runCommand "vulkan-icd" {} ''
+      mkdir -p "$out/share/vulkan"
+      ln -s ${config.hardware.graphics.package}/share/vulkan/icd.d "$out/share/vulkan/icd.d"
+    '')
   ]) ++ [
     # Outils liés au noyau en cours (perf/turbostat/cpupower)
     config.boot.kernelPackages.perf
