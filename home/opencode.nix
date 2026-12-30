@@ -18,7 +18,13 @@
         };
         models = {
           "auto".name = "Auto-Combo";
-          "qwen3.8:27b-mq4-xts".name = "Qwen 3.8 Hipfire";
+          "qwen4:35b-a3b-mq4-xts" = {
+            name = "Qwen 4 Hipfire";
+            limit = {
+              context = 200000;
+              output = 16384;
+            };
+          };
         };
       };
     };

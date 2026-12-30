@@ -26,7 +26,7 @@ programs.opencode = {
       };
       models = {
         "auto".name = "Auto-Combo";
-        "qwen3.8:27b-mq4-xts".name = "Qwen 3.8 Hipfire";
+        "qwen4:35b-a3b-mq4-xts".name = "Qwen 3.8 Hipfire";
       };
     };
   };
@@ -76,7 +76,7 @@ La version stable de nixpkgs 26.05 est 1.15.10. Le reste de la configuration
 ## Repli 2 — verrouiller un modèle
 
 Deux modèles sont exposés par le provider OmniRoute : `auto` (Auto-Combo) et
-`qwen3.8:27b-mq4-xts`. Pour forcer l'un d'eux au lieu du choix par défaut :
+`qwen4:35b-a3b-mq4-xts`. Pour forcer l'un d'eux au lieu du choix par défaut :
 
 ```nix
 programs.opencode.settings.model = "omniroute/auto";
