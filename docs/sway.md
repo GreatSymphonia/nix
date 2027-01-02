@@ -10,7 +10,7 @@ Le choix se fait dans la liste de sessions du greeter (SDDM).
 |---|---|---|
 | Effets | non | blur, ombres, coins arrondis, assombrissement des fenêtres inactives |
 | Waybar | barre fixe (haut de DP-9) | barre flottante (marges, coins arrondis, translucidité) |
-| Écrans | positions statiques | `kanshi` bascule automatiquement dock/undock (eDP-1) |
+| Écrans | `output` statiques (EDID + repli DP) | `kanshi` bascule automatiquement dock/undock (EDID + repli DP) |
 | Menu scratchpad | non | `Meta+Ctrl+Next` (fenêtres cachées) |
 | Garde-fou waybar | service `waybar-watchdog` (`swaymsg reload`) | superviseur dédié (relance waybar, log dans `$XDG_RUNTIME_DIR/waybar-swayfx.log`) |
 
@@ -78,8 +78,23 @@ pour éviter la boucle « Bar need to run under Wayland ».
 
 ## Écrans
 
-Mapping 1:1 de la disposition KDE : `DP-11` (gauche), `DP-9` (centre, porte la
-barre waybar), `DP-10` (droite), chacun en 1920×1080 à son taux natif EDID.
+Mapping 1:1 de la disposition KDE : gauche (0,0), centre (1920,0, porte la
+barre waybar), droite (3840,0), chacun en 1920×1080 à son taux natif EDID.
+
+Le dock Thunderbolt en MST **ré-alloue les numéros de connecteur à chaque
+rebranchage à chaud** sans réutiliser les numéros libérés (observé :
+`DP-9/10/11` → `DP-12/13/14` au même boot). Les écrans sont donc ciblés par
+leur identifiant EDID stable `"fabricant modèle serial"` (relevé via
+`swaymsg -t get_outputs`), avec les noms `DP-xx` du boot à froid en repli :
+
+| Position | Identifiant EDID | Repli DP |
+|---|---|---|
+| gauche | `LG Electronics LG FULL HD 0x00065351` | `DP-11` (75 Hz) |
+| centre (waybar) | `LG Electronics LG FHD 406TFVB08015` | `DP-9` (100 Hz) |
+| droite | `LG Electronics LG FULL HD 0x00065359` | `DP-10` (75 Hz) |
+
+La waybar utilise son propre champ `output` (elle ignore `bar { output }` de
+sway) : `[identifiant centre, "DP-9"]`.
 
 L'écran interne `eDP-1` est **désactivé par défaut** (setup : laptop docké,
 capot fermé). Le réactiver :
@@ -89,8 +104,18 @@ swaymsg output eDP-1 enable
 ```
 
 En session SwayFX, `kanshi` automatise la bascule : profil `docked`
-(eDP-1 éteint, trois DP) quand les docks sont branchés, profil `undocked`
-(eDP-1 allumé, scale 1.25) sinon.
+(identifiants EDID, eDP-1 éteint) puis `docked-dp` (repli DP-11/9/10) quand
+le dock est branché, profil `undocked` (eDP-1 allumé, scale 1.25) sinon.
+kanshi exige que le profil liste exactement autant d'outputs que de têtes
+connectées (4 en docké, 1 en undocked) : pendant l'énumération MST, aucun
+profil ne s'applique jusqu'à ce que le nombre d'écrans soit stable.
+
+`kanshi` tourne comme service `systemd --user` (`kanshi.service`, conditionné
+à `WAYLAND_DISPLAY` + `SWAYFX_SESSION=1`, attaché à `sway-session.target`),
+et non plus en `exec` de la config sway : Sway ignore les `exec` au
+`swaymsg reload`, ce qui laissait l'ancien démon tourner avec son fichier de
+config `/nix/store` périmé. Après un `nixos-rebuild switch`, relancer le
+démon avec `systemctl --user restart kanshi` (pas besoin de redémarrer SwayFX).
 
 ## Icône batterie (waybar)
 

@@ -9,6 +9,13 @@
       layer = "top";
       position = "top";
       height = 24;
+      # Barre unique sur l'écran central : identifiant EDID stable d'abord,
+      # repli sur DP-9 (connecteur du centre au boot à froid). waybar lit ce
+      # champ lui-même : il ignore `bar { output }` de sway.
+      output = [
+        "LG Electronics LG FHD 406TFVB08015"
+        "DP-9"
+      ];
       modules-left = [
         "sway/workspaces"
         "sway/mode"

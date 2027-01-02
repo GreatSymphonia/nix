@@ -11,6 +11,15 @@
 let
   swaycfg = config.wayland.windowManager.sway;
   waybarPkg = config.programs.waybar.package;
+
+  # Identifiants stables (fabricant modèle serial) relevés via
+  # `swaymsg -t get_outputs`. Le dock Thunderbolt MST ré-alloue des numéros
+  # DP-xx à chaque rebranchage à chaud (9/10/11 -> 12/13/14 -> ...), donc
+  # kanshi cible ces identifiants en priorité, avec un profil de repli sur
+  # les noms DP-xx du boot à froid.
+  screenLeft   = "LG Electronics LG FULL HD 0x00065351"; # ex-DP-11 -> DP-14, 75 Hz
+  screenCenter = "LG Electronics LG FHD 406TFVB08015";   # ex-DP-9  -> DP-12, 100 Hz
+  screenRight  = "LG Electronics LG FULL HD 0x00065359"; # ex-DP-10 -> DP-13, 75 Hz
   asText =
     v:
     if v == null then
@@ -130,22 +139,6 @@ let
     ${pkgs.sway}/bin/swaymsg "[con_id=$id] scratchpad show"
   '';
 
-  # --- Profils d'écrans (kanshi) --------------------------------------------
-  # kanshi ne gère ici que eDP-1 (on/off) et les positions ; les modes
-  # (1920x1080@75/100 Hz) viennent de tes lignes `output` statiques.
-  kanshiConf = pkgs.writeText "kanshi-swayfx" ''
-    profile docked {
-      output "eDP-1" disable
-      output "DP-11" enable position 0,0
-      output "DP-9"  enable position 1920,0
-      output "DP-10" enable position 3840,0
-    }
-
-    profile undocked {
-      output "eDP-1" enable scale 1.25
-    }
-  '';
-
   # --- Ta config sway actuelle, adaptée pour la session SwayFX --------------
   dropLine =
     pattern: text:
@@ -153,7 +146,17 @@ let
       builtins.filter (l: builtins.match pattern l == null) (lib.splitString "\n" text)
     );
 
-  base = dropLine "[[:space:]]*output \"eDP-1\" disable[[:space:]]*" (
+  dropLines = patterns: text:
+    builtins.foldl' (acc: p: dropLine p acc) text patterns;
+
+  # On retire les lignes `output "DP-xx"` statiques de la base Sway :
+  # positions et modes sont désormais appliqués par kanshi, quel que soit le
+  # numéro de connecteur du dock. On garde en revanche `eDP-1 disable` :
+  # sans elle, un `swaymsg reload` réactiverait l'écran interne (kanshi, déjà
+  # sur le profil `docked`, ne réapplique rien sans changement de têtes).
+  base = dropLines [
+    "[[:space:]]*output \"DP-(9|10|11)\"[[:space:]]+position.*"
+  ] (
     builtins.replaceStrings [ "swaybar_command waybar" ] [ "swaybar_command ${waybarFx}" ]
       swaycfg.extraConfig
   );
@@ -165,9 +168,6 @@ let
     # Intégration systemd (équivalent de ce que home-manager ajoute à la config
     # sway vanilla) + marqueur de session, lu par la condition du watchdog.
     exec "${pkgs.dbus}/bin/dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE SWAYFX_SESSION=1; ${pkgs.systemd}/bin/systemctl --user start sway-session.target"
-
-    # Bascule automatique 1 ↔ 3 écrans (dock branché / débranché).
-    exec ${pkgs.kanshi}/bin/kanshi -c ${kanshiConf}
 
     corner_radius 10
     gaps inner 6
@@ -224,7 +224,89 @@ in
 {
   xdg.configFile."swayfx/config".text = base + fxExtra;
 
+  # --- Profils d'écrans (kanshi, service systemd --user) --------------------
+  # Lancé via `exec` dans la config sway, kanshi n'était jamais redémarré par
+  # `swaymsg reload` (sway ignore les `exec` en reload) : le vieux démon
+  # continuait avec son ancien fichier /nix/store figé. En service attaché à
+  # sway-session.target, `systemctl --user restart kanshi` applique la nouvelle
+  # config à chaud.
+  # kanshi n'active un profil que si son nombre d'outputs égale exactement
+  # celui des têtes connectées : 4 en docké, 1 en undocked. Le premier profil
+  # dont tous les outputs matchent l'emporte, d'où l'ordre : identifiants EDID
+  # d'abord, noms DP-xx en repli.
+  services.kanshi = {
+    enable = true;
+    systemdTarget = "sway-session.target";
+    settings = [
+      {
+        profile.name = "docked";
+        profile.outputs = [
+          { criteria = "eDP-1"; status = "disable"; }
+          {
+            criteria = screenLeft;
+            status = "enable";
+            position = "0,0";
+            mode = "1920x1080@74.973Hz";
+          }
+          {
+            criteria = screenCenter;
+            status = "enable";
+            position = "1920,0";
+            mode = "1920x1080@100Hz";
+          }
+          {
+            criteria = screenRight;
+            status = "enable";
+            position = "3840,0";
+            mode = "1920x1080@74.973Hz";
+          }
+        ];
+      }
+      {
+        profile.name = "docked-dp";
+        profile.outputs = [
+          { criteria = "eDP-1"; status = "disable"; }
+          {
+            criteria = "DP-11";
+            status = "enable";
+            position = "0,0";
+            mode = "1920x1080@74.973Hz";
+          }
+          {
+            criteria = "DP-9";
+            status = "enable";
+            position = "1920,0";
+            mode = "1920x1080@100Hz";
+          }
+          {
+            criteria = "DP-10";
+            status = "enable";
+            position = "3840,0";
+            mode = "1920x1080@74.973Hz";
+          }
+        ];
+      }
+      {
+        profile.name = "undocked";
+        profile.outputs = [
+          {
+            criteria = "eDP-1";
+            status = "enable";
+            scale = 1.25;
+          }
+        ];
+      }
+    ];
+  };
+
   # Sans effet hors session SwayFX (la variable n'y existe pas) : dans SwayFX,
   # c'est le superviseur ci-dessus qui relance waybar, sans `swaymsg reload`.
   systemd.user.services.waybar-watchdog.Unit.ConditionEnvironment = "!SWAYFX_SESSION";
+
+  # kanshi ne doit tourner que dans la session SwayFX (Sway vanilla garde ses
+  # `output` statiques, Plasma utilise kscreen).
+  systemd.user.services.kanshi.Unit.ConditionEnvironment = lib.mkForce [
+    "WAYLAND_DISPLAY"
+    "SWAYFX_SESSION=1"
+  ];
 }

@@ -52,11 +52,21 @@ in
       font pango:FiraCode Nerd Font 10
 
       # --- Écrans : mapping 1:1 de la disposition KDE actuelle -------------
-      # (kscreen-doctor -o) : DP-11 gauche, DP-9 centre, DP-10 droite,
-      # 1920x1080 sur les trois, chacun à son taux natif EDID.
-      output "DP-11" position 0 0 resolution 1920x1080@74.910Hz
-      output "DP-9"  position 1920 0 resolution 1920x1080@99.900Hz
-      output "DP-10" position 3840 0 resolution 1920x1080@74.910Hz
+      # (kscreen-doctor -o) : gauche, centre, droite ; 1920x1080 sur les
+      # trois, chacun à son taux natif EDID.
+      # Les noms DP-xx ne sont pas stables sur le dock Thunderbolt MST :
+      # un débranchage/rebranchage à chaud les fait passer de 9/10/11 à
+      # 12/13/14 (puis 15/16/17...), sans réutiliser les numéros libérés.
+      # On cible donc d'abord l'identifiant EDID "fabricant modèle serial",
+      # avec repli sur les noms DP-xx du boot à froid. Sway fusionne dans
+      # l'ordre "*", nom, identifiant : l'identifiant l'emporte quand les
+      # deux correspondent.
+      output "LG Electronics LG FULL HD 0x00065351" position 0 0 resolution 1920x1080@74.973Hz
+      output "LG Electronics LG FHD 406TFVB08015" position 1920 0 resolution 1920x1080@100Hz
+      output "LG Electronics LG FULL HD 0x00065359" position 3840 0 resolution 1920x1080@74.973Hz
+      output "DP-11" position 0 0 resolution 1920x1080@74.973Hz
+      output "DP-9"  position 1920 0 resolution 1920x1080@100Hz
+      output "DP-10" position 3840 0 resolution 1920x1080@74.973Hz
 
       # eDP-1 (écran interne) désactivé par défaut : setup actuel = laptop
       # docké, écran fermé. Réactiver au besoin avec :
@@ -89,8 +99,11 @@ in
       client.focused_inactive #313244 #1e1e2e #a6adc8 #313244 #313244
 
       # --- Barre : waybar remplace les panneaux Plasma top/bottom ------------
+      # `output` ici ne concerne que swaybar ; la position réelle de waybar
+      # vient de son propre champ `output` (home/sway/waybar.nix).
       bar {
         swaybar_command waybar
+        output "LG Electronics LG FHD 406TFVB08015"
         output "DP-9"
       }
 
